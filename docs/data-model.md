@@ -52,10 +52,10 @@ erDiagram
 | PostgreSQL | C# | JSON | Тип и ограничения |
 |---|---|---|---|
 | `id` | `Id` | `id` | `integer`, PK. Назначается при создании, используется в пути API. |
-| `number` | `Number` | `number` | `text`, обязательный и уникальный. Номер для отображения и поиска, формируется сервером. |
+| `number` | `Number` | `number` | `varchar(32)`, обязательный и уникальный. Номер для отображения и поиска, формируется сервером. |
 | `title` | `Title` | `title` | `varchar(80)`, обязательный. 5–80 символов после удаления крайних пробелов. |
 | `description` | `Description` | `description` | `varchar(500)`, обязательный. 10–500 символов. |
-| `status` | `Status` | `status` | `text`, обязательный. Ограничение на `New`, `InProgress`, `Closed`, `Cancelled`. Начальное значение — `New`. |
+| `status` | `Status` | `status` | `varchar(32)`, обязательный. Ограничение на `New`, `InProgress`, `Closed`, `Cancelled`. Начальное значение — `New`. |
 | `inspection_type_id` | `InspectionTypeId` | `inspectionTypeId` | `integer`, обязательный FK на `inspection_types.id`. Положительный идентификатор существующего вида. |
 | `created_by_user_id` | `CreatedByUserId` | `createdByUserId` | `integer`, обязательный FK на `users.id`. Создателя определяет сервер. |
 | `assignee_user_id` | `AssigneeUserId` | `assigneeUserId` | `integer`, допускает `NULL`, FK на `users.id`. При назначении сервер проверяет роль эксперта. |
@@ -66,10 +66,10 @@ erDiagram
 | Таблица | Поле | Тип и ограничения |
 |---|---|---|
 | `inspection_types` | `id` | `integer`, PK. |
-| `inspection_types` | `name` | `text`, обязательное название вида осмотра. |
+| `inspection_types` | `name` | `varchar(128)`, обязательное название вида осмотра. |
 | `users` | `id` | `integer`, PK. |
-| `users` | `login` | `text`, обязательный и уникальный логин. |
-| `users` | `role` | `text`, обязательный код роли: `Receiver` — принимающий, `Expert` — технический эксперт. |
+| `users` | `login` | `varchar(128)`, обязательный и уникальный логин. |
+| `users` | `role` | `varchar(32)`, обязательный код роли: `Receiver` — принимающий, `Expert` — технический эксперт. |
 | `users` | `password_hash` | `text`, допускает `NULL` до настройки входа. Хэш создаёт ASP.NET Identity. |
 
 Гость определяется отсутствием аутентификации. Миграция ЛР11 [`AddPasswordHash`](../backend/Migrations/20261213092607_AddPasswordHash.cs) добавила `users.password_hash` с сохранением существующих учётных записей. Вход доступен после настройки хэша учётной записи. Хэш не входит в ответы API.

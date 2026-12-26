@@ -25,7 +25,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         });
         inspectionTypes.HasKey(type => type.Id).HasName("inspection_types_pkey");
         inspectionTypes.Property(type => type.Id).HasColumnName("id").ValueGeneratedNever();
-        inspectionTypes.Property(type => type.Name).HasColumnName("name").IsRequired();
+        inspectionTypes.Property(type => type.Name).HasColumnName("name").HasMaxLength(128).IsRequired();
 
         var users = modelBuilder.Entity<User>();
         users.ToTable("users", table =>
@@ -37,8 +37,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         users.HasKey(user => user.Id).HasName("users_pkey");
         users.HasAlternateKey(user => user.Login).HasName("users_login_key");
         users.Property(user => user.Id).HasColumnName("id").ValueGeneratedNever();
-        users.Property(user => user.Login).HasColumnName("login").IsRequired();
-        users.Property(user => user.Role).HasColumnName("role").IsRequired();
+        users.Property(user => user.Login).HasColumnName("login").HasMaxLength(128).IsRequired();
+        users.Property(user => user.Role).HasColumnName("role").HasMaxLength(32).IsRequired();
         users.Property(user => user.PasswordHash).HasColumnName("password_hash");
 
         var tickets = modelBuilder.Entity<Ticket>();
@@ -56,10 +56,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         tickets.HasIndex(ticket => ticket.InspectionTypeId).HasDatabaseName("tickets_inspection_type_id_idx");
 
         tickets.Property(ticket => ticket.Id).HasColumnName("id").UseIdentityByDefaultColumn();
-        tickets.Property(ticket => ticket.Number).HasColumnName("number").IsRequired();
+        tickets.Property(ticket => ticket.Number).HasColumnName("number").HasMaxLength(32).IsRequired();
         tickets.Property(ticket => ticket.Title).HasColumnName("title").HasMaxLength(80).IsRequired();
         tickets.Property(ticket => ticket.Description).HasColumnName("description").HasMaxLength(500).IsRequired();
-        tickets.Property(ticket => ticket.Status).HasColumnName("status").HasDefaultValue(TicketStatus.New).IsConcurrencyToken();
+        tickets.Property(ticket => ticket.Status).HasColumnName("status").HasMaxLength(32).HasDefaultValue(TicketStatus.New).IsConcurrencyToken();
         tickets.Property(ticket => ticket.InspectionTypeId).HasColumnName("inspection_type_id");
         tickets.Property(ticket => ticket.CreatedByUserId).HasColumnName("created_by_user_id");
         tickets.Property(ticket => ticket.AssigneeUserId).HasColumnName("assignee_user_id").IsConcurrencyToken();
