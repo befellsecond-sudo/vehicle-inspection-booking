@@ -189,6 +189,8 @@ dotnet run
 
 ## Сквозной стенд — ЛР12
 
+Шаблон подключения API — [appsettings.Development.json.example](backend/appsettings.Development.json.example). Имя базы, порт и пользователя замените своими. Вместо <LOCAL_PASSWORD> укажите локальный пароль только при выполнении команды `dotnet user-secrets set` ниже. В режиме Development настройки User Secrets имеют приоритет над JSON. В репозитории `appsettings.Development.json` содержит только параметры журнала. Не сохраняйте пароль в отслеживаемых файлах. Альтернатива для подключения — переменная окружения `ConnectionStrings__Default`.
+
 Проверенные версии — .NET SDK 8.0.422, EF Core 8.0.34, Npgsql EF Core 8.0.11, PostgreSQL 13.18, Node.js 24.24.0, Vue 3 и Vite 7.3.8.
 
 Запустите локальный PostgreSQL и создайте отдельную учебную базу `inspection_lab12`. Команды `createdb` и `psql` должны обращаться к тому же экземпляру PostgreSQL, что и API. При необходимости укажите свои параметры `-h`, `-p`, `-U`.

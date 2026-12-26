@@ -1,0 +1,10 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Microsoft.AspNetCore.Hosting.Diagnostics": "Information"
+    }
+  },
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5432;Database=inspection_lab12;Username=postgres;Password=<LOCAL_PASSWORD>"
+  }
+}
