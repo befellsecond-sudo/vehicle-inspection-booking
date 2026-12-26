@@ -8,6 +8,7 @@ CREATE TABLE inspection_types (
 CREATE TABLE users (
     id integer PRIMARY KEY CHECK (id > 0),
     login varchar(128) NOT NULL UNIQUE CHECK (btrim(login) <> ''),
+    password_hash text,
     role varchar(32) NOT NULL,
     CONSTRAINT users_role_check CHECK (role IN ('Receiver', 'Expert'))
 );

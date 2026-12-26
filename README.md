@@ -120,6 +120,8 @@ psql -v ON_ERROR_STOP=1 -d inspection_lab09 -f db/queries.sql
 
 `schema.sql` и `seed.sql` рассчитаны на пустую учебную базу. Для повторной проверки создайте другую пустую базу и подставьте её имя во все четыре команды. Для проверки сохранности данных перезапустите свой учебный экземпляр PostgreSQL и повторите только `queries.sql`.
 
+В актуальном SQL-снимке `users.password_hash` и учебные хэши уже включены. После `schema.sql` и `seed.sql` можно запустить API с подключением к этой базе. Не применяйте к ней начальную миграцию EF повторно.
+
 На ЛР9 PostgreSQL проверялся отдельно через SQL, а API хранил заявки в памяти.
 
 [Результаты ЛР9](docs/reports/lab-09.md).
@@ -164,7 +166,7 @@ dotnet run
 
 Настройте подключение к PostgreSQL по разделу ЛР10. В новой пустой базе сначала выполните миграции и заполните таблицы через `db/seed.sql` по инструкциям ЛР10. Если учебная база ЛР10 уже заполнена, повторно выполнять `seed.sql` не нужно.
 
-Из корня репозитория:
+Новая база уже содержит учебные хэши после `seed.sql`. Только для обновления ранее заполненной базы с отсутствующими хэшами выполните из корня репозитория
 
 ```bash
 cd backend
@@ -203,7 +205,6 @@ dotnet tool install --global dotnet-ef --version 8.0.34
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=inspection_lab12;Username=postgres;Password=ВАШ_ПАРОЛЬ"
 dotnet ef database update
 psql -v ON_ERROR_STOP=1 -d inspection_lab12 -f ../db/seed.sql
-psql -v ON_ERROR_STOP=1 -d inspection_lab12 -f ../db/auth-seed.sql
 dotnet run
 ```
 

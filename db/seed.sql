@@ -4,10 +4,10 @@ INSERT INTO inspection_types (id, name) VALUES
     (2, 'Осмотр легкового автомобиля'),
     (3, 'Осмотр лёгкого грузового автомобиля');
 
-INSERT INTO users (id, login, role) VALUES
-    (3, 'receiver.demo', 'Receiver'),
-    (5, 'expert.demo', 'Expert'),
-    (6, 'expert.second', 'Expert');
+INSERT INTO users (id, login, role, password_hash) VALUES
+    (3, 'receiver.demo', 'Receiver', 'AQAAAAIAAYagAAAAEOWzSdqVgS1msPoW/n3G6uVRk7A0fqzXsurP0dvGWP78ITZ6bEKSR38bZmltLZuUrg=='),
+    (5, 'expert.demo', 'Expert', 'AQAAAAIAAYagAAAAELqzZmqcRs5NTRtX2tQ9EOCyuJw/mcD1UppOJe7LzkUZ5hCDc2i4HDAaxsj0zRXrQA=='),
+    (6, 'expert.second', 'Expert', 'AQAAAAIAAYagAAAAEMwk4kXpsnUYwJKEZYpFJxSk7MbH7UqNdAJwxQ65hghSlhnONtL9/IsZR9gE230omg==');
 
 -- Closed и Cancelled — исходные учебные состояния для SQL-запросов.
 INSERT INTO tickets (number, title, description, status, inspection_type_id,
