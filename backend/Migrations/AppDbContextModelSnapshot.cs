@@ -22,6 +22,47 @@ namespace backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("InspectionBooking.Models.InspectionStatus", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Code")
+                        .HasName("statuses_pkey");
+
+                    b.ToTable("statuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "New",
+                            Name = "Новая"
+                        },
+                        new
+                        {
+                            Code = "InProgress",
+                            Name = "В работе"
+                        },
+                        new
+                        {
+                            Code = "Closed",
+                            Name = "Закрыта"
+                        },
+                        new
+                        {
+                            Code = "Cancelled",
+                            Name = "Отменена"
+                        });
+                });
+
             modelBuilder.Entity("InspectionBooking.Models.InspectionType", b =>
                 {
                     b.Property<int>("Id")
@@ -42,6 +83,37 @@ namespace backend.Migrations
                             t.HasCheckConstraint("inspection_types_id_check", "id > 0");
 
                             t.HasCheckConstraint("inspection_types_name_check", "btrim(name) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("InspectionBooking.Models.StaffRole", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Code")
+                        .HasName("roles_pkey");
+
+                    b.ToTable("roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "Receiver",
+                            Name = "Принимающий"
+                        },
+                        new
+                        {
+                            Code = "Expert",
+                            Name = "Технический эксперт"
                         });
                 });
 
@@ -120,8 +192,6 @@ namespace backend.Migrations
 
                             t.HasCheckConstraint("tickets_number_check", "btrim(number) <> ''");
 
-                            t.HasCheckConstraint("tickets_status_check", "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
-
                             t.HasCheckConstraint("tickets_title_check", "char_length(btrim(title)) >= 5");
                         });
                 });
@@ -159,8 +229,6 @@ namespace backend.Migrations
                             t.HasCheckConstraint("users_id_check", "id > 0");
 
                             t.HasCheckConstraint("users_login_check", "btrim(login) <> ''");
-
-                            t.HasCheckConstraint("users_role_check", "role IN ('Receiver', 'Expert')");
                         });
                 });
 
@@ -186,9 +254,26 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasConstraintName("tickets_inspection_type_id_fkey");
 
+                    b.HasOne("InspectionBooking.Models.InspectionStatus", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("tickets_status_fkey");
+
                     b.Navigation("Assignee");
 
                     b.Navigation("InspectionType");
+                });
+
+            modelBuilder.Entity("InspectionBooking.Models.User", b =>
+                {
+                    b.HasOne("InspectionBooking.Models.StaffRole", null)
+                        .WithMany()
+                        .HasForeignKey("Role")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("users_role_fkey");
                 });
 #pragma warning restore 612, 618
         }

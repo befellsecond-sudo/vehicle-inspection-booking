@@ -10,6 +10,8 @@
 
 Связь с видом осмотра называется `inspectionTypeId` в JSON, `InspectionTypeId` в C# и `inspection_type_id` в SQL.
 
+Коды ролей и статусов служат первичными ключами справочников `roles` и `statuses`. Поля `users.role` и `tickets.status` ссылаются на эти коды. Названия хранятся в поле `name` каждого справочника.
+
 ## ER-диаграмма
 
 ```mermaid
@@ -17,6 +19,18 @@ erDiagram
     INSPECTION_TYPES ||--o{ TICKETS : "определяет вид осмотра"
     USERS ||--o{ TICKETS : "создаёт"
     USERS |o--o{ TICKETS : "назначен исполнителем"
+
+    ROLES ||--o{ USERS : "role"
+    ROLES {
+        string code PK
+        string name
+    }
+
+    STATUSES ||--o{ TICKETS : "status"
+    STATUSES {
+        string code PK
+        string name
+    }
 
     INSPECTION_TYPES {
         int id PK
@@ -26,7 +40,7 @@ erDiagram
     USERS {
         int id PK
         string login UK
-        string role
+        string role FK
         string password_hash "NULL до настройки входа"
     }
 
@@ -35,7 +49,7 @@ erDiagram
         string number UK
         string title
         string description
-        string status
+        string status FK
         int inspection_type_id FK
         int created_by_user_id FK
         int assignee_user_id FK "NULL до назначения"

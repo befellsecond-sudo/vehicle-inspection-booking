@@ -17,6 +17,26 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var roles = modelBuilder.Entity<StaffRole>();
+        roles.ToTable("roles");
+        roles.HasKey(item => item.Code).HasName("roles_pkey");
+        roles.Property(item => item.Code).HasColumnName("code").HasMaxLength(32);
+        roles.Property(item => item.Name).HasColumnName("name").HasMaxLength(64).IsRequired();
+        roles.HasData(
+            new StaffRole { Code = "Receiver", Name = "Принимающий" },
+            new StaffRole { Code = "Expert", Name = "Технический эксперт" });
+
+        var statuses = modelBuilder.Entity<InspectionStatus>();
+        statuses.ToTable("statuses");
+        statuses.HasKey(item => item.Code).HasName("statuses_pkey");
+        statuses.Property(item => item.Code).HasColumnName("code").HasMaxLength(32);
+        statuses.Property(item => item.Name).HasColumnName("name").HasMaxLength(64).IsRequired();
+        statuses.HasData(
+            new InspectionStatus { Code = "New", Name = "Новая" },
+            new InspectionStatus { Code = "InProgress", Name = "В работе" },
+            new InspectionStatus { Code = "Closed", Name = "Закрыта" },
+            new InspectionStatus { Code = "Cancelled", Name = "Отменена" });
+
         var inspectionTypes = modelBuilder.Entity<InspectionType>();
         inspectionTypes.ToTable("inspection_types", table =>
         {
@@ -32,8 +52,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             table.HasCheckConstraint("users_id_check", "id > 0");
             table.HasCheckConstraint("users_login_check", "btrim(login) <> ''");
-            table.HasCheckConstraint("users_role_check", "role IN ('Receiver', 'Expert')");
         });
+        users.HasOne<StaffRole>().WithMany()
+            .HasForeignKey(item => item.Role).OnDelete(DeleteBehavior.NoAction)
+            .HasConstraintName("users_role_fkey");
         users.HasKey(user => user.Id).HasName("users_pkey");
         users.HasAlternateKey(user => user.Login).HasName("users_login_key");
         users.Property(user => user.Id).HasColumnName("id").ValueGeneratedNever();
@@ -47,9 +69,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             table.HasCheckConstraint("tickets_number_check", "btrim(number) <> ''");
             table.HasCheckConstraint("tickets_title_check", "char_length(btrim(title)) >= 5");
             table.HasCheckConstraint("tickets_description_check", "char_length(description) >= 10");
-            table.HasCheckConstraint("tickets_status_check", "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
             table.HasCheckConstraint("tickets_in_progress_assignee_check", "status <> 'InProgress' OR assignee_user_id IS NOT NULL");
         });
+        tickets.HasOne<InspectionStatus>().WithMany()
+            .HasForeignKey(item => item.Status).OnDelete(DeleteBehavior.NoAction)
+            .HasConstraintName("tickets_status_fkey");
         tickets.HasKey(ticket => ticket.Id).HasName("tickets_pkey");
         tickets.HasAlternateKey(ticket => ticket.Number).HasName("tickets_number_key");
         tickets.HasIndex(ticket => ticket.Status).HasDatabaseName("tickets_status_idx");

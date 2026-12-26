@@ -1,5 +1,15 @@
 BEGIN;
 
+CREATE TABLE roles (
+    code varchar(32) PRIMARY KEY,
+    name varchar(64) NOT NULL
+);
+
+CREATE TABLE statuses (
+    code varchar(32) PRIMARY KEY,
+    name varchar(64) NOT NULL
+);
+
 CREATE TABLE inspection_types (
     id integer PRIMARY KEY CHECK (id > 0),
     name varchar(128) NOT NULL CHECK (btrim(name) <> '')
@@ -9,8 +19,7 @@ CREATE TABLE users (
     id integer PRIMARY KEY CHECK (id > 0),
     login varchar(128) NOT NULL UNIQUE CHECK (btrim(login) <> ''),
     password_hash text,
-    role varchar(32) NOT NULL,
-    CONSTRAINT users_role_check CHECK (role IN ('Receiver', 'Expert'))
+    role varchar(32) NOT NULL REFERENCES roles (code)
 );
 
 CREATE TABLE tickets (
@@ -18,14 +27,13 @@ CREATE TABLE tickets (
     number varchar(32) NOT NULL UNIQUE CHECK (btrim(number) <> ''),
     title varchar(80) NOT NULL,
     description varchar(500) NOT NULL,
-    status varchar(32) NOT NULL DEFAULT 'New',
+    status varchar(32) NOT NULL DEFAULT 'New' REFERENCES statuses (code),
     inspection_type_id integer NOT NULL REFERENCES inspection_types (id),
     created_by_user_id integer NOT NULL REFERENCES users (id),
     assignee_user_id integer REFERENCES users (id),
     created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT tickets_title_check CHECK (char_length(btrim(title)) >= 5),
     CONSTRAINT tickets_description_check CHECK (char_length(description) >= 10),
-    CONSTRAINT tickets_status_check CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
     CONSTRAINT tickets_in_progress_assignee_check CHECK (
         status <> 'InProgress' OR assignee_user_id IS NOT NULL
     )

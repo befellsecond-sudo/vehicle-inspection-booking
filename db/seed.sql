@@ -1,5 +1,17 @@
 BEGIN;
 
+INSERT INTO roles (code, name) VALUES
+    ('Receiver', 'Принимающий'),
+    ('Expert', 'Технический эксперт')
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO statuses (code, name) VALUES
+    ('New', 'Новая'),
+    ('InProgress', 'В работе'),
+    ('Closed', 'Закрыта'),
+    ('Cancelled', 'Отменена')
+ON CONFLICT (code) DO NOTHING;
+
 INSERT INTO inspection_types (id, name) VALUES
     (2, 'Осмотр легкового автомобиля'),
     (3, 'Осмотр лёгкого грузового автомобиля');
